@@ -400,7 +400,12 @@
   function fly() {
     const r = stage.getBoundingClientRect();
     const vh = window.innerHeight;
-    const p = clamp((vh * .75 - r.top) / (r.height * .95), 0, 1);
+    /* Progress runs from "stage enters view" to "stage mostly scrolled through",
+       but always finishes by the bottom of the page, so the last stop can never be unreachable. */
+    const startY = r.top + window.scrollY - vh * .75;
+    const maxY = document.documentElement.scrollHeight - vh;
+    const endY = Math.max(startY + 1, Math.min(startY + r.height * .95, maxY - 2));
+    const p = clamp((window.scrollY - startY) / (endY - startY), 0, 1);
 
     if (mobile()) {
       vfill.style.height = p * 100 + "%";
